@@ -67,23 +67,26 @@ ARG apk_cache_bust=
 # - Drop npm's vendored undici (only pulled in by node-gyp for build-time native-module
 #   downloads, never exercised by the runtime `npm run start`). npm bundles undici 6.x, which
 #   can't reach the 7.x fixes, so removal clears CVE-2026-12151 and related advisories.
-# - Replace three of npm's vendored copies with patched releases. Refreshing npm does not clear
-#   them: npm 12.0.2 shipped ip-address 10.2.0 (CVE-2026-69192) and tar 7.5.19
-#   (CVE-2026-73566, CVE-2026-59873), and npm 12.2.3 still ships brace-expansion 5.0.12, which
-#   puts no bound on the total work of one expansion. 5.0.13 adds that bound (`maxSteps`). All
-#   three are drop-in. ip-address has no dependencies. brace-expansion 5.0.13 needs
-#   balanced-match ^4.0.2, which npm bundles at 4.0.4. tar 7.5.22 declares the same dependency
-#   set as 7.5.19, and npm already bundles every one of them at a satisfying version (chownr
-#   3.0.0, yallist 5.0.0, minipass 7.1.3, minizlib 3.1.0, @isaacs/fs-minipass 4.0.1); npm's own
-#   manifest asks for tar ^7.5.19, so 7.5.22 stays inside its declared range. `npm install
-#   --prefix` is not usable here because it re-resolves npm's own manifest, which references
-#   unpublished internal packages, so unpack the tarballs over the vendored directories instead.
-#   Keep tar last in the loop: `npm pack` uses npm's vendored tar, so replacing it before the
-#   other packs would run the untested copy for the rest of the loop.
+# - Replace three of npm's vendored copies with patched releases. npm 12.0.2 shipped
+#   ip-address 10.2.0 (CVE-2026-69192). npm 12.2.3 still ships brace-expansion 5.0.12, which
+#   puts no bound on the total work of one expansion, and tar 7.5.22. brace-expansion 5.0.13
+#   adds that bound (`maxSteps`), and tar 7.5.24 fixes CVE-2026-140242. All three are drop-in.
+#   ip-address has no dependencies. brace-expansion 5.0.13 needs balanced-match ^4.0.2, which
+#   npm bundles at 4.0.4. tar 7.5.24 declares the same dependency set as 7.5.19, and npm already
+#   bundles every one of them at a satisfying version (chownr 3.0.0, yallist 5.0.0, minipass
+#   7.1.3, minizlib 3.1.0, @isaacs/fs-minipass 4.0.1); npm's own manifest asks for tar ^7.5.22,
+#   so 7.5.24 stays inside its declared range. The other tar fixes of December 2026 are in tar 8
+#   only. tar 8 is a new API that npm 12 does not use, so it cannot replace npm's copy, and npm
+#   does not start without a copy of tar. The image runs npm only as `npm run <script>`, which
+#   never reads or writes an archive. `@logto/cli`, which does extract archives, uses tar 8.
+#   `npm install --prefix` is not usable here because it re-resolves npm's own manifest, which
+#   references unpublished internal packages, so unpack the tarballs over the vendored
+#   directories instead. Keep tar last in the loop: `npm pack` uses npm's vendored tar, so
+#   replacing it before the other packs would run the untested copy for the rest of the loop.
 RUN echo "cache-bust: ${apk_cache_bust}" >/dev/null \
   && apk --no-cache upgrade openssl libcrypto3 libssl3 zlib \
   && npm install -g npm@latest \
-  && for spec in brace-expansion@5.0.13 ip-address@10.7.4 tar@7.5.22; do \
+  && for spec in brace-expansion@5.0.13 ip-address@10.7.4 tar@7.5.24; do \
        name="${spec%@*}"; \
        npm pack "$spec" --pack-destination /tmp >/dev/null \
        && tar -xzf /tmp/"$name"-*.tgz -C /tmp \
