@@ -62,7 +62,8 @@ WORKDIR /etc/logto
 ARG apk_cache_bust=
 
 # Security: patch known base-image and bundled-tool vulnerabilities.
-# - Upgrade OpenSSL/libcrypto3/libssl3 and zlib to the latest Alpine patch.
+# - Upgrade OpenSSL/libcrypto3/libssl3, zlib, and BusyBox to the latest Alpine patch. BusyBox is
+#   three packages: busybox, busybox-binsh, and ssl_client.
 # - Refresh the globally-bundled npm, which carries its own vendored dependency tree.
 # - Drop npm's vendored undici (only pulled in by node-gyp for build-time native-module
 #   downloads, never exercised by the runtime `npm run start`). npm bundles undici 6.x, which
@@ -84,7 +85,7 @@ ARG apk_cache_bust=
 #   directories instead. Keep tar last in the loop: `npm pack` uses npm's vendored tar, so
 #   replacing it before the other packs would run the untested copy for the rest of the loop.
 RUN echo "cache-bust: ${apk_cache_bust}" >/dev/null \
-  && apk --no-cache upgrade openssl libcrypto3 libssl3 zlib \
+  && apk --no-cache upgrade openssl libcrypto3 libssl3 zlib busybox busybox-binsh ssl_client \
   && npm install -g npm@latest \
   && for spec in brace-expansion@5.0.13 ip-address@10.7.4 tar@7.5.24; do \
        name="${spec%@*}"; \
