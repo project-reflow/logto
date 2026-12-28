@@ -36,6 +36,11 @@ RUN NODE_OPTIONS=--max-old-space-size=4096 pnpm -r build
 ### Add official connectors ###
 ARG additional_connector_args
 ENV ADDITIONAL_CONNECTOR_ARGS=${additional_connector_args}
+# Remove the MailJunky connector before the link step. This build does not offer it, and it is
+# the only production path to html-to-text, htmlparser2, and domutils 3.x. domutils 3.x has no
+# fix for CVE-2026-145164 and CVE-2026-145165. The link step makes one symlink for each
+# directory under packages/connectors, so a removal after it would leave a dangling link.
+RUN rm -rf packages/connectors/connector-mailjunky
 RUN pnpm cli connector link $ADDITIONAL_CONNECTOR_ARGS -p .
 
 ### Prune dependencies for production ###
