@@ -49,7 +49,7 @@ overrides:
   minimatch@>=9.0.0 <9.0.7: ^9.0.7
   nanoid@>=3.0.0 <3.3.18: ^3.3.18
   nanoid@>=4.0.0 <5.1.16: ^5.1.16
-  node-forge@<1.4.1: ^1.4.1
+  node-forge@<1.5.0: ^1.5.0
   node-rsa@<2.0.0: ^2.0.0
   nodemailer@<10.1.1: ^10.1.1
   path-to-regexp@>=8.0.0 <8.4.0: ^8.4.0
@@ -4247,8 +4247,8 @@ importers:
         specifier: ^5.1.16
         version: 5.1.16
       node-forge:
-        specifier: ^1.4.1
-        version: 1.4.2
+        specifier: ^1.5.0
+        version: 1.5.0
       oidc-provider:
         specifier: github:logto-io/node-oidc-provider#513c523c0e68ee6112da8c871cce86204a136163
         version: https://codeload.github.com/logto-io/node-oidc-provider/tar.gz/513c523c0e68ee6112da8c871cce86204a136163
@@ -13253,8 +13253,8 @@ packages:
       encoding:
         optional: true
 
-  node-forge@1.4.2:
-    resolution: {integrity: sha512-rRtAR5XLJ8gCKd9du4qrKAsgCG1ObGP4gLeNJMa4vYSeq4bmBMOJk5IHkrviBV0q7uoAJlVd8HEQYQSVUb4FGQ==}
+  node-forge@1.5.0:
+    resolution: {integrity: sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==}
     engines: {node: '>= 6.13.0'}
 
   node-int64@0.4.0:
@@ -26190,7 +26190,7 @@ snapshots:
     dependencies:
       whatwg-url: 5.0.0
 
-  node-forge@1.4.2: {}
+  node-forge@1.5.0: {}
 
   node-int64@0.4.0: {}
 
